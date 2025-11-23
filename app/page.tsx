@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, Variants, AnimatePresence } from 'framer-motion';
 import { Github, Linkedin, Twitter, Mail, ArrowRight, ExternalLink, ChevronDown } from 'lucide-react';
 import { PROJECTS, SKILLS } from '../constants';
@@ -38,6 +38,11 @@ const IntroOverlay = ({ onComplete }: { onComplete: () => void }) => {
 export default function Page() {
   const [showIntro, setShowIntro] = useState(true);
 
+  // Scroll to top on page load/reload
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
   const container: Variants = {
     hidden: { opacity: 0 },
     show: {
@@ -62,7 +67,9 @@ export default function Page() {
       </AnimatePresence>
 
       {/* Hero Section */}
-      <section className="relative min-h-screen flex items-center justify-center px-6 overflow-hidden bg-surface-50">
+      <motion.section
+        className="relative min-h-screen flex items-center justify-center px-6 overflow-hidden bg-surface-50"
+      >
         {/* Clean grid background */}
         <div className="absolute inset-0 bg-[linear-gradient(to_right,#E5E5E5_1px,transparent_1px),linear-gradient(to_bottom,#E5E5E5_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_50%,#000_70%,transparent_100%)] opacity-40 pointer-events-none" />
 
@@ -116,7 +123,7 @@ export default function Page() {
             </div>
 
             <h1 className="font-display font-bold text-6xl md:text-8xl lg:text-9xl mb-8 leading-[0.9] tracking-tight text-dark">
-              Creative <br />
+              Full Stack<br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-dark to-secondary relative inline-block pb-2">
                 Developer
                 <motion.span
@@ -150,10 +157,13 @@ export default function Page() {
             </div>
           </motion.div>
         </div>
-      </section>
+      </motion.section>
 
       {/* About / Skills Section */}
-      <section id="about" className="relative min-h-screen flex items-center justify-center px-6 bg-white border-t border-secondary/10 overflow-hidden">
+      <motion.section
+        id="about"
+        className="relative min-h-screen flex items-center justify-center px-6 bg-white border-t border-secondary/10 overflow-hidden"
+      >
         {/* Background decorative grid */}
         <div className="absolute inset-0 bg-[linear-gradient(to_right,#F5F5F5_1px,transparent_1px),linear-gradient(to_bottom,#F5F5F5_1px,transparent_1px)] bg-[size:3rem_3rem] opacity-50 pointer-events-none" />
 
@@ -168,8 +178,8 @@ export default function Page() {
           >
             <div className="relative inline-block mb-8">
               <h2 className="font-display text-4xl md:text-6xl font-bold leading-tight text-dark">
-                  Engineering <br/>
-                  <span className="text-accent">Precision.</span>
+                  Background &<br/>
+                  <span className="text-accent">Expertise.</span>
               </h2>
               <motion.div
                 initial={{ width: 0 }}
@@ -323,10 +333,13 @@ export default function Page() {
             <ChevronDown className="w-4 h-4 text-secondary" />
           </motion.div>
         </motion.div>
-      </section>
+      </motion.section>
 
       {/* Projects Section */}
-      <section id="work" className="py-32 px-6 bg-surface-50 border-t border-secondary/10">
+      <motion.section
+        id="work"
+        className="relative py-32 px-6 bg-surface-50 border-t border-secondary/10"
+      >
         <div className="max-w-7xl mx-auto">
           <div className="mb-20 flex flex-col md:flex-row justify-between items-end gap-6 border-b border-secondary/10 pb-8">
             <div>
@@ -379,10 +392,13 @@ export default function Page() {
             ))}
           </div>
         </div>
-      </section>
+      </motion.section>
 
       {/* Footer / Contact */}
-      <section id="contact" className="py-32 px-6 bg-dark text-white relative overflow-hidden">
+      <motion.section
+        id="contact"
+        className="relative py-32 px-6 bg-dark text-white overflow-hidden"
+      >
         <div className="max-w-5xl mx-auto relative z-10">
           <h2 className="font-display text-5xl md:text-8xl font-bold mb-12 tracking-tighter leading-none">
             Let's start a <br />
@@ -416,7 +432,7 @@ export default function Page() {
             <p>Designed & Engineered with <span className="text-accent">♥</span></p>
           </div>
         </div>
-      </section>
+      </motion.section>
     </>
   );
 }
