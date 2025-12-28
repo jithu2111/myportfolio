@@ -19,3 +19,13 @@ export interface Skill {
   name: string;
   icon: any; // Lucide icon type
 }
+
+export interface TechStackItem {
+  name: string;
+  logo: string;
+}
+
+export interface TechStackCategory {
+  category: string;
+  items: TechStackItem[];
+}

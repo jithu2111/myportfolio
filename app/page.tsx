@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { motion, Variants, AnimatePresence } from 'framer-motion';
+import React, { useState, useEffect, useRef } from 'react';
+import { motion, Variants, AnimatePresence, useScroll, useTransform, useSpring } from 'framer-motion';
 import { Github, Linkedin, Twitter, Mail, ArrowRight, ExternalLink, ChevronDown } from 'lucide-react';
-import { PROJECTS, SKILLS } from '../constants';
+import { PROJECTS, SKILLS, TECH_STACK } from '../constants';
 
 const IntroOverlay = ({ onComplete }: { onComplete: () => void }) => {
   return (
@@ -38,17 +38,81 @@ const IntroOverlay = ({ onComplete }: { onComplete: () => void }) => {
 export default function Page() {
   const [showIntro, setShowIntro] = useState(true);
 
+  // Refs for parallax sections
+  const heroRef = useRef(null);
+  const aboutRef = useRef(null);
+  const techStackRef = useRef(null);
+  const workRef = useRef(null);
+  const contactRef = useRef(null);
+
   // Scroll to top on page load/reload
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
+
+  // Hero section parallax with smooth spring - minimal movement for foreground
+  const { scrollYProgress: heroScrollProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"]
+  });
+  const heroTextYRaw = useTransform(heroScrollProgress, [0, 1], [0, -30]); // Foreground - moves less
+  const heroButtonYRaw = useTransform(heroScrollProgress, [0, 1], [0, -50]); // Slightly more
+  const heroOpacityRaw = useTransform(heroScrollProgress, [0, 0.5, 1], [1, 0.5, 0]); // Fade out as scrolling away
+
+  const heroTextY = useSpring(heroTextYRaw, { stiffness: 50, damping: 20, mass: 0.5 });
+  const heroButtonY = useSpring(heroButtonYRaw, { stiffness: 50, damping: 20, mass: 0.5 });
+  const heroOpacity = useSpring(heroOpacityRaw, { stiffness: 50, damping: 20, mass: 0.5 });
+
+  // About section parallax - content in foreground moves less
+  const { scrollYProgress: aboutScrollProgress } = useScroll({
+    target: aboutRef,
+    offset: ["start end", "end start"]
+  });
+  const aboutHeadingYRaw = useTransform(aboutScrollProgress, [0, 1], [50, -50]); // Foreground
+  const aboutContentYRaw = useTransform(aboutScrollProgress, [0, 1], [80, -80]); // Mid-ground
+
+  const aboutHeadingY = useSpring(aboutHeadingYRaw, { stiffness: 50, damping: 20, mass: 0.5 });
+  const aboutContentY = useSpring(aboutContentYRaw, { stiffness: 50, damping: 20, mass: 0.5 });
+
+  // Tech Stack section parallax
+  const { scrollYProgress: techStackScrollProgress } = useScroll({
+    target: techStackRef,
+    offset: ["start end", "end start"]
+  });
+  const techStackHeadingYRaw = useTransform(techStackScrollProgress, [0, 1], [50, -50]);
+  const techStackContentYRaw = useTransform(techStackScrollProgress, [0, 1], [80, -80]);
+
+  const techStackHeadingY = useSpring(techStackHeadingYRaw, { stiffness: 50, damping: 20, mass: 0.5 });
+  const techStackContentY = useSpring(techStackContentYRaw, { stiffness: 50, damping: 20, mass: 0.5 });
+
+  // Work section parallax - cards move more than heading
+  const { scrollYProgress: workScrollProgress } = useScroll({
+    target: workRef,
+    offset: ["start end", "end start"]
+  });
+  const workHeadingYRaw = useTransform(workScrollProgress, [0, 1], [40, -40]); // Foreground
+  const workCardsYRaw = useTransform(workScrollProgress, [0, 1], [70, -70]); // Background - moves more
+
+  const workHeadingY = useSpring(workHeadingYRaw, { stiffness: 50, damping: 20, mass: 0.5 });
+  const workCardsY = useSpring(workCardsYRaw, { stiffness: 50, damping: 20, mass: 0.5 });
+
+  // Contact section parallax
+  const { scrollYProgress: contactScrollProgress } = useScroll({
+    target: contactRef,
+    offset: ["start end", "end start"]
+  });
+  const contactHeadingYRaw = useTransform(contactScrollProgress, [0, 1], [40, -40]); // Foreground
+  const contactContentYRaw = useTransform(contactScrollProgress, [0, 1], [70, -70]); // Background
+
+  const contactHeadingY = useSpring(contactHeadingYRaw, { stiffness: 50, damping: 20, mass: 0.5 });
+  const contactContentY = useSpring(contactContentYRaw, { stiffness: 50, damping: 20, mass: 0.5 });
 
   const container: Variants = {
     hidden: { opacity: 0 },
     show: {
       opacity: 1,
       transition: {
-        staggerChildren: 0.1
+        staggerChildren: 0.15
       }
     }
   };
@@ -68,6 +132,7 @@ export default function Page() {
 
       {/* Hero Section */}
       <motion.section
+        ref={heroRef}
         className="relative min-h-screen flex items-center justify-center px-6 overflow-hidden bg-surface-50"
       >
         {/* Clean grid background */}
@@ -111,18 +176,29 @@ export default function Page() {
            />
 
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
+            style={{ y: heroTextY, opacity: heroOpacity }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
             transition={{ delay: showIntro ? 3.3 : 0.3, duration: 0.8, ease: "easeOut" }}
           >
-            <div className="inline-block mb-8 px-4 py-2 border border-dark rounded-full bg-white shadow-sm">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: showIntro ? 3.3 : 0.3, duration: 0.8 }}
+              className="inline-block mb-8 px-4 py-2 border border-dark rounded-full bg-white shadow-sm"
+            >
                 <span className="text-xs font-bold tracking-widest uppercase text-dark flex items-center gap-2">
                   <span className="w-2 h-2 bg-accent rounded-full animate-pulse"></span>
                   Available for new projects
                 </span>
-            </div>
+            </motion.div>
 
-            <h1 className="font-display font-bold text-6xl md:text-8xl lg:text-9xl mb-8 leading-[0.9] tracking-tight text-dark">
+            <motion.h1
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: showIntro ? 3.4 : 0.4, duration: 0.8 }}
+              className="font-display font-bold text-6xl md:text-8xl lg:text-9xl mb-8 leading-[0.9] tracking-tight text-dark"
+            >
               Full Stack<br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-dark to-secondary relative inline-block pb-2">
                 Developer
@@ -133,27 +209,38 @@ export default function Page() {
                     className="absolute bottom-4 left-0 h-6 bg-accent/20 -z-10 -rotate-1"
                 />
               </span>
-            </h1>
+            </motion.h1>
 
-            <p className="text-secondary text-lg md:text-2xl max-w-2xl mx-auto mb-12 leading-relaxed font-light">
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: showIntro ? 3.5 : 0.5, duration: 0.8 }}
+              className="text-secondary text-lg md:text-2xl max-w-2xl mx-auto mb-12 leading-relaxed font-light"
+            >
               I build digital products with precise engineering and
               <span className="text-dark font-semibold border-b-2 border-accent/50 mx-1">impactful design</span>.
-            </p>
+            </motion.p>
+          </motion.div>
 
-            <div className="flex flex-col md:flex-row gap-6 justify-center items-center">
-              <a
-                href="#work"
-                className="group flex items-center justify-center gap-2 px-8 py-4 bg-dark text-white font-bold rounded-none hover:bg-accent transition-all duration-300 shadow-xl shadow-dark/10"
-              >
-                View Selected Work <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </a>
-              <div className="flex gap-8 px-6">
-                {[Github, Linkedin, Twitter].map((Icon, i) => (
-                  <a key={i} href="#" className="text-secondary hover:text-accent transition-all hover:-translate-y-1">
-                    <Icon className="w-6 h-6" />
-                  </a>
-                ))}
-              </div>
+          <motion.div
+            style={{ y: heroButtonY }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: showIntro ? 3.7 : 0.7, duration: 0.8 }}
+            className="flex flex-col md:flex-row gap-6 justify-center items-center"
+          >
+            <a
+              href="#work"
+              className="group flex items-center justify-center gap-2 px-8 py-4 bg-dark text-white font-bold rounded-none hover:bg-accent transition-all duration-300 shadow-xl shadow-dark/10"
+            >
+              View Selected Work <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            </a>
+            <div className="flex gap-8 px-6">
+              {[Github, Linkedin, Twitter].map((Icon, i) => (
+                <a key={i} href="#" className="text-secondary hover:text-accent transition-all hover:-translate-y-1">
+                  <Icon className="w-6 h-6" />
+                </a>
+              ))}
             </div>
           </motion.div>
         </div>
@@ -161,6 +248,7 @@ export default function Page() {
 
       {/* About / Skills Section */}
       <motion.section
+        ref={aboutRef}
         id="about"
         className="relative min-h-screen flex items-center justify-center px-6 bg-white border-t border-secondary/10 overflow-hidden"
       >
@@ -170,9 +258,9 @@ export default function Page() {
         <div className="max-w-7xl mx-auto w-full relative z-10">
           {/* Header with decorative element */}
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
+            style={{ y: aboutHeadingY }}
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
             transition={{ duration: 0.6 }}
             className="mb-16"
           >
@@ -242,7 +330,10 @@ export default function Page() {
             </motion.div>
           </motion.div>
 
-          <div className="grid md:grid-cols-2 gap-16 items-start mb-24">
+          <motion.div
+            style={{ y: aboutContentY }}
+            className="grid md:grid-cols-2 gap-16 items-start mb-24"
+          >
              <motion.div
                initial={{ opacity: 0, x: -30 }}
                whileInView={{ opacity: 1, x: 0 }}
@@ -267,7 +358,7 @@ export default function Page() {
                         initial={{ opacity: 0, y: 20 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
-                        transition={{ delay: i * 0.1 }}
+                        transition={{ delay: 0.1 + i * 0.15 }}
                         whileHover={{ y: -5, scale: 1.02 }}
                         className="bg-surface-50 p-8 border border-secondary/10 hover:border-accent hover:shadow-lg transition-all group cursor-pointer"
                     >
@@ -281,7 +372,7 @@ export default function Page() {
                     </motion.div>
                 ))}
              </div>
-          </div>
+          </motion.div>
 
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -323,6 +414,121 @@ export default function Page() {
           viewport={{ once: true }}
           transition={{ delay: 0.8, duration: 1 }}
           className="absolute bottom-12 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 z-20 cursor-pointer"
+          onClick={() => document.getElementById('techstack')?.scrollIntoView({ behavior: 'smooth' })}
+        >
+          <motion.div
+            animate={{ y: [0, 8, 0] }}
+            transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
+            className="w-8 h-8 border-2 border-secondary/40 rounded-full flex items-center justify-center hover:border-accent transition-all"
+          >
+            <ChevronDown className="w-4 h-4 text-secondary" />
+          </motion.div>
+        </motion.div>
+      </motion.section>
+
+      {/* Tech Stack Section */}
+      <motion.section
+        ref={techStackRef}
+        id="techstack"
+        className="relative min-h-screen flex items-center justify-center px-6 bg-surface-50 border-t border-secondary/10 overflow-hidden"
+      >
+        {/* Background decorative grid */}
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#E5E5E5_1px,transparent_1px),linear-gradient(to_bottom,#E5E5E5_1px,transparent_1px)] bg-[size:4rem_4rem] opacity-30 pointer-events-none" />
+
+        <div className="max-w-7xl mx-auto w-full relative z-10 py-24">
+          {/* Header */}
+          <motion.div
+            style={{ y: techStackHeadingY }}
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+            className="mb-20"
+          >
+            <div className="relative inline-block mb-8">
+              <h2 className="font-display text-4xl md:text-6xl font-bold leading-tight text-dark">
+                My Tech<br/>
+                <span className="text-accent">Stack.</span>
+              </h2>
+              <motion.div
+                initial={{ width: 0 }}
+                whileInView={{ width: '50%' }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.3, duration: 0.8 }}
+                className="absolute -bottom-2 left-0 h-1 bg-accent/20"
+              />
+            </div>
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.2, duration: 0.6 }}
+              className="text-secondary text-lg max-w-2xl"
+            >
+              Technologies and tools I work with to build modern, scalable applications.
+            </motion.p>
+          </motion.div>
+
+          {/* Tech Stack Categories */}
+          <motion.div
+            style={{ y: techStackContentY }}
+            className="space-y-16"
+          >
+            {TECH_STACK.map((category, categoryIndex) => (
+              <motion.div
+                key={category.category}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: categoryIndex * 0.1, duration: 0.6 }}
+              >
+                {/* Category Header */}
+                <h3 className="text-xs font-bold text-dark uppercase tracking-widest mb-8 flex items-center gap-3">
+                  <span className="w-8 h-[2px] bg-accent"></span>
+                  {category.category}
+                </h3>
+
+                {/* Tech Grid */}
+                <motion.div
+                  variants={container}
+                  initial="hidden"
+                  whileInView="show"
+                  viewport={{ once: true }}
+                  className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6"
+                >
+                  {category.items.map((tech, techIndex) => (
+                    <motion.div
+                      key={tech.name}
+                      variants={item}
+                      whileHover={{ y: -8, scale: 1.05 }}
+                      transition={{ type: "spring", stiffness: 300 }}
+                      className="group bg-white border border-secondary/10 p-8 flex flex-col items-center justify-center gap-4 hover:border-accent hover:shadow-xl transition-all cursor-pointer"
+                    >
+                      <div className="w-16 h-16 flex items-center justify-center">
+                        <img
+                          src={tech.logo}
+                          alt={tech.name}
+                          className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-300"
+                        />
+                      </div>
+                      <span className="text-dark font-semibold text-sm text-center group-hover:text-accent transition-colors">
+                        {tech.name}
+                      </span>
+                    </motion.div>
+                  ))}
+                </motion.div>
+              </motion.div>
+            ))}
+          </motion.div>
+        </div>
+
+        {/* Scroll indicator to next section */}
+        <motion.div
+          initial={{ opacity: 0, y: -20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ delay: 0.8, duration: 1 }}
+          className="absolute bottom-12 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 z-20 cursor-pointer"
           onClick={() => document.getElementById('work')?.scrollIntoView({ behavior: 'smooth' })}
         >
           <motion.div
@@ -337,27 +543,45 @@ export default function Page() {
 
       {/* Projects Section */}
       <motion.section
+        ref={workRef}
         id="work"
         className="relative py-32 px-6 bg-surface-50 border-t border-secondary/10"
       >
         <div className="max-w-7xl mx-auto">
-          <div className="mb-20 flex flex-col md:flex-row justify-between items-end gap-6 border-b border-secondary/10 pb-8">
-            <div>
+          <motion.div
+            style={{ y: workHeadingY }}
+            className="mb-20 flex flex-col md:flex-row justify-between items-end gap-6 border-b border-secondary/10 pb-8"
+          >
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6 }}
+            >
               <h2 className="font-display text-4xl md:text-6xl font-bold mb-4 text-dark">Selected Works</h2>
-            </div>
-            <a href="#" className="text-dark hover:text-accent transition-colors font-bold flex items-center gap-2 pb-2">
+            </motion.div>
+            <motion.a
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.2, duration: 0.6 }}
+              href="#" className="text-dark hover:text-accent transition-colors font-bold flex items-center gap-2 pb-2"
+            >
                 View Archive <ArrowRight className="w-4 h-4" />
-            </a>
-          </div>
+            </motion.a>
+          </motion.div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-16">
+          <motion.div
+            style={{ y: workCardsY }}
+            className="grid md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-16"
+          >
             {PROJECTS.map((project, index) => (
               <motion.div
                 key={project.id}
                 initial={{ opacity: 0, y: 50 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
+                transition={{ delay: index * 0.15 }}
                 className="group relative flex flex-col h-full"
               >
                 <div className="relative overflow-hidden aspect-[4/3] mb-6 bg-white border border-secondary/10">
@@ -390,25 +614,41 @@ export default function Page() {
                 </div>
               </motion.div>
             ))}
-          </div>
+          </motion.div>
         </div>
       </motion.section>
 
       {/* Footer / Contact */}
       <motion.section
+        ref={contactRef}
         id="contact"
         className="relative py-32 px-6 bg-dark text-white overflow-hidden"
       >
         <div className="max-w-5xl mx-auto relative z-10">
-          <h2 className="font-display text-5xl md:text-8xl font-bold mb-12 tracking-tighter leading-none">
-            Let's start a <br />
+          <motion.h2
+            style={{ y: contactHeadingY }}
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+            className="font-display text-5xl md:text-8xl font-bold mb-12 tracking-tighter leading-none"
+          >
+            Let&apos;s start a <br />
             <span className="text-accent">conversation.</span>
-          </h2>
+          </motion.h2>
 
-          <div className="grid md:grid-cols-2 gap-16">
-             <div>
+          <motion.div
+            style={{ y: contactContentY }}
+            className="grid md:grid-cols-2 gap-16"
+          >
+             <motion.div
+               initial={{ opacity: 0, x: -30 }}
+               whileInView={{ opacity: 1, x: 0 }}
+               viewport={{ once: true }}
+               transition={{ duration: 0.6 }}
+             >
                 <p className="text-xl text-secondary mb-8 max-w-md">
-                    I'm currently available for freelance projects and open to full-time opportunities.
+                    I&apos;m currently available for freelance projects and open to full-time opportunities.
                 </p>
                 <a
                     href="mailto:hello@prajeeth.dev"
@@ -417,15 +657,21 @@ export default function Page() {
                     <Mail className="w-5 h-5" />
                     hello@prajeeth.dev
                 </a>
-             </div>
+             </motion.div>
 
-             <div className="flex flex-col gap-4">
+             <motion.div
+               initial={{ opacity: 0, x: 30 }}
+               whileInView={{ opacity: 1, x: 0 }}
+               viewport={{ once: true }}
+               transition={{ delay: 0.2, duration: 0.6 }}
+               className="flex flex-col gap-4"
+             >
                 <h3 className="text-sm font-bold text-secondary uppercase tracking-widest">Connect</h3>
                 <a href="#" className="text-2xl font-display hover:text-accent transition-colors">LinkedIn</a>
                 <a href="#" className="text-2xl font-display hover:text-accent transition-colors">GitHub</a>
                 <a href="#" className="text-2xl font-display hover:text-accent transition-colors">Twitter</a>
-             </div>
-          </div>
+             </motion.div>
+          </motion.div>
 
           <div className="mt-32 pt-8 border-t border-white/10 flex flex-col md:flex-row justify-between items-center text-sm text-secondary">
             <p>© {new Date().getFullYear()} Prajeeth Channa.</p>
